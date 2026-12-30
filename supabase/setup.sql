@@ -81,7 +81,8 @@ create table public.image_slots (
   position integer not null default 0,
   image_id uuid references public.images (id) on delete restrict,
   stylist_id text references public.stylists (id) on delete cascade,
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint image_slots_stylist_section_check check ((section = 'stylists') = (stylist_id is not null))
 );
 
 create index image_slots_image_id_idx on public.image_slots (image_id);
