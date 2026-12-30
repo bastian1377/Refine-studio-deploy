@@ -118,10 +118,16 @@ export const stylistSchema = z.object({
   booking_url: z
     .string()
     .trim()
-    .max(2000, "Booking link is too long.")
-    .refine(
-      (value) => value === "" || isHttpsUrl(value),
-      "Enter a full link that starts with https://, or leave it blank.",
+    // Phone keyboards may capitalize the first letter
+    .transform((value) => value.replace(/^https:\/\//i, "https://"))
+    .pipe(
+      z
+        .string()
+        .max(2000, "Booking link is too long.")
+        .refine(
+          (value) => value === "" || isHttpsUrl(value),
+          "Enter a full link that starts with https://, or leave it blank.",
+        ),
     )
     .transform((value) => value || null),
   booking_platform: optionalText(40, "Booking platform"),

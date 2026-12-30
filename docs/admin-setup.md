@@ -4,7 +4,7 @@ The dashboard lives at `/admin`. It uses Supabase for login, the database and ph
 
 ## First-time setup
 
-1. **Resume the Supabase project** from the Supabase dashboard if it is paused.
+1. **Have a running Supabase project.** Set its address and public key in Vercel, using the names under Environment variables below. If a paused Supabase project is connected in Vercel's Storage tab, resume or disconnect it, because Vercel can refuse to deploy while it is paused.
 2. **Run the setup script.** In Supabase, open SQL Editor, paste all of [`supabase/setup.sql`](../supabase/setup.sql) and run it. It only adds new tables, and it stops without changing anything if they already exist.
 3. **Create the owner's login.** In Supabase, open Authentication > Users > Add user > Create new user. Enter the owner's email and a strong password, and tick Auto Confirm User.
 4. **Make that login an admin.** In SQL Editor, run this with the owner's email:
