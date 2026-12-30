@@ -437,13 +437,18 @@ export function HomePage({ content }: { content: SiteContent }) {
                 © {new Date().getFullYear()} Refine Studio. All rights reserved.
               </p>
             </div>
-            <nav className="flex gap-4 sm:gap-6">
+            <nav className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
               <Link href="#" className="text-sm text-muted-foreground hover:underline underline-offset-4">
                 Privacy Policy
               </Link>
               <Link href="#" className="text-sm text-muted-foreground hover:underline underline-offset-4">
                 Terms of Service
               </Link>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/admin" prefetch={false}>
+                  Staff Login
+                </Link>
+              </Button>
             </nav>
           </div>
         </footer>
