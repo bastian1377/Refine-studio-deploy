@@ -17,6 +17,8 @@ const nextConfig = {
     unoptimized: true,
   },
   experimental: {
+    // Room for the 4 MB photo limit in lib/upload-rules.ts
+    serverActions: { bodySizeLimit: "5mb" },
     webpackBuildWorker: true,
     parallelServerBuildTraces: true,
     parallelServerCompiles: true,
