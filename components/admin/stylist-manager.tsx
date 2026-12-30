@@ -199,7 +199,7 @@ function StylistForm({ stylist, onDone }: { stylist: StylistRow | null; onDone: 
             accept={ACCEPTED_IMAGE_TYPES.join(",")}
             disabled={pending}
             aria-invalid={Boolean(errors.photo)}
-            aria-describedby="photo-error"
+            aria-describedby={errors.photo ? "photo-error" : undefined}
             onChange={(event) => {
               const file = event.target.files?.[0]
               const problem = file ? checkImageFile(file) : null

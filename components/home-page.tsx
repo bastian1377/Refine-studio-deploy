@@ -153,7 +153,7 @@ export function HomePage({ content }: { content: SiteContent }) {
                     <div className="flex items-center gap-2">
                       <Clock className="h-5 w-5 text-primary" />
                       <span>Mon-Sat: 9am-7pm</span>
-                      <span>Sunday by Apointments</span>
+                      <span>Sunday by Appointment</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <MapPin className="h-5 w-5 text-primary" />
@@ -334,12 +334,12 @@ export function HomePage({ content }: { content: SiteContent }) {
                     <div>
                       <h3 className="font-medium text-lg">Phone</h3>
                       <div className="flex gap-3 mt-1">
-                        <Link href="tel:1234567890" className="text-primary hover:underline flex items-center gap-1">
+                        <Link href="tel:4323859381" className="text-primary hover:underline flex items-center gap-1">
                           <Phone className="h-4 w-4" />
                           Call
                         </Link>
                         <Link
-                          href="sms:1234567890?body=Hi%20Refine%20Studio%2C%20I%27d%20like%20to%20inquire%20about%20"
+                          href="sms:4323859381?body=Hi%20Refine%20Studio%2C%20I%27d%20like%20to%20inquire%20about%20"
                           className="text-primary hover:underline flex items-center gap-1"
                         >
                           <MessageSquare className="h-4 w-4" />
@@ -356,7 +356,7 @@ export function HomePage({ content }: { content: SiteContent }) {
                       <h3 className="font-medium text-lg">Email</h3>
                       <p className="text-muted-foreground">
                         <Link
-                          href="mailto:info@refinestudio.com?subject=Inquiry%20from%20Website&body=Hello%20Refine%20Studio%2C%0A%0AI%20would%20like%20to%20inquire%20about%20your%20services.%0A%0AThank%20you%2C%0A"
+                          href="mailto:refinestudio40@gmail.com?subject=Inquiry%20from%20Website&body=Hello%20Refine%20Studio%2C%0A%0AI%20would%20like%20to%20inquire%20about%20your%20services.%0A%0AThank%20you%2C%0A"
                           className="hover:underline text-primary"
                         >
                           refinestudio40@gmail.com
