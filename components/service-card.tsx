@@ -1,19 +1,18 @@
 "use client"
 
-import Image from "next/image"
 import { Clock, User } from "lucide-react"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { SitePhoto } from "@/components/site-photo"
 import { useBooking } from "@/contexts/booking-context"
 import { useRouter } from "next/navigation"
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 
 interface ServiceCardProps {
   title: string
   description: string
   price: string
   duration: string
-  imageSrc: string
+  imageSrc: string | null
   stylist?: string
   stylistId?: string
 }
@@ -37,18 +36,13 @@ export function ServiceCard({ title, description, price, duration, imageSrc, sty
     }
   }
 
-  const handleTabChange = (value: string) => {
-    // Handle tab change logic
-  }
-
   return (
     <Card className="overflow-hidden transition-all duration-200 hover:shadow-md">
       <div className="relative h-48 overflow-hidden">
-        <Image
-          src={imageSrc || "/placeholder.svg"}
+        <SitePhoto
+          src={imageSrc}
           alt={title}
-          fill
-          className="object-cover transition-transform duration-300 hover:scale-105"
+          className="transition-transform duration-300 hover:scale-105"
         />
       </div>
       <CardContent className="p-6">
