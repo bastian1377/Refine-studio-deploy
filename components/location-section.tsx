@@ -1,6 +1,6 @@
 import { MapPin, Navigation } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { APPLE_MAPS_URL, GOOGLE_MAPS_URL, SHOP_ADDRESS } from "@/lib/location"
+import { APPLE_MAPS_URL, GOOGLE_MAPS_URL, SHOP_CITY, SHOP_STREET } from "@/lib/location"
 
 const mapLinks = [
   { label: "Open in Apple Maps", href: APPLE_MAPS_URL },
@@ -16,7 +16,10 @@ export function LocationSection() {
           <p className="mt-2 text-muted-foreground">Tap a map below for directions to the shop.</p>
           <p className="mt-8 flex items-center gap-2 text-lg font-medium">
             <MapPin className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
-            {SHOP_ADDRESS}
+            <span className="text-left">
+              {SHOP_STREET}, <br className="sm:hidden" />
+              {SHOP_CITY}
+            </span>
           </p>
           <div className="mt-6 flex w-full flex-col justify-center gap-4 sm:w-auto sm:flex-row">
             {mapLinks.map(({ label, href }) => (
