@@ -25,7 +25,7 @@ export type PhotoSpot = {
   src: string | null
   imageId: string | null
   canRestore: boolean
-  /** Set on service photos, whose title and description can be edited too. */
+  /** Set on service photos, whose details can be edited too. */
   service?: EditableService
 }
 
@@ -110,6 +110,11 @@ function SpotCard({ spot, uploaded }: { spot: PhotoSpot; uploaded: UploadedImage
         <div className="flex-1">
           <h3 className="break-words font-medium leading-snug">{spot.label}</h3>
           {spot.detail && <p className="mt-0.5 text-sm text-muted-foreground">{spot.detail}</p>}
+          {spot.service && (spot.service.price || spot.service.duration) && (
+            <p className="mt-2 break-words text-sm font-medium">
+              {[spot.service.price, spot.service.duration].filter(Boolean).join(" · ")}
+            </p>
+          )}
           {spot.service?.description && (
             <p className="mt-2 line-clamp-3 whitespace-pre-line break-words text-sm">{spot.service.description}</p>
           )}
@@ -118,12 +123,12 @@ function SpotCard({ spot, uploaded }: { spot: PhotoSpot; uploaded: UploadedImage
           <Button
             type="button"
             variant="outline"
-            aria-label={`Edit title and description for ${spot.label}`}
+            aria-label={`Edit details for ${spot.label}`}
             disabled={pending}
             onClick={() => setEditing(true)}
           >
             <Pencil />
-            Edit title and description
+            Edit details
           </Button>
         )}
         <div className="flex gap-2">

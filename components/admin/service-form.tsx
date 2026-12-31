@@ -29,7 +29,12 @@ export function ServiceForm({
   onDone: () => void
 }) {
   const { pending, run } = useAdminAction()
-  const [values, setValues] = useState({ title: service.title, description: service.description })
+  const [values, setValues] = useState({
+    title: service.title,
+    description: service.description,
+    price: service.price,
+    duration: service.duration,
+  })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(null)
 
@@ -61,8 +66,7 @@ export function ServiceForm({
     const result = await run(async () => {
       const formData = new FormData()
       formData.set("id", service.id)
-      formData.set("title", parsed.data.title)
-      formData.set("description", parsed.data.description)
+      for (const [name, value] of Object.entries(parsed.data)) formData.set(name, value)
       if (photo) {
         const file = await prepareImage(photo.file).catch((error: Error) => {
           throw new PhotoError(error.message)
@@ -91,6 +95,14 @@ export function ServiceForm({
       <Field name="description" label="Service description" optional error={errors.description}>
         <Textarea {...field("description")} maxLength={500} rows={5} placeholder="What is included in this service" />
       </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field name="price" label="Price" optional error={errors.price}>
+          <Input {...field("price")} maxLength={40} placeholder="From $40" />
+        </Field>
+        <Field name="duration" label="Time" optional error={errors.duration}>
+          <Input {...field("duration")} maxLength={40} placeholder="45 mins" />
+        </Field>
+      </div>
 
       <div className="flex items-center gap-4">
         <div className="relative h-16 w-20 flex-shrink-0 overflow-hidden rounded-md bg-muted">

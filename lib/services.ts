@@ -13,7 +13,7 @@ export type Service = {
 }
 
 /** The parts of a service the owner can change in the dashboard. */
-export type ServiceText = Pick<Service, "title" | "description">
+export type ServiceText = Pick<Service, "title" | "description" | "price" | "duration">
 
 export const serviceTextSchema = z.object({
   title: z.string().trim().min(1, "Enter a title.").max(80, "Title can be at most 80 characters."),
@@ -21,6 +21,8 @@ export const serviceTextSchema = z.object({
     .string()
     .transform((value) => value.replace(/\r\n/g, "\n").trim()) // Forms send line breaks as two characters
     .pipe(z.string().max(500, "Description can be at most 500 characters.")),
+  price: z.string().trim().max(40, "Price can be at most 40 characters."),
+  duration: z.string().trim().max(40, "Time can be at most 40 characters."),
 })
 
 export type ServiceCategory = {
