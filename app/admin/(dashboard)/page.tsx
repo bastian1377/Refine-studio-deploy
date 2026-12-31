@@ -5,7 +5,7 @@ import { serviceCategories } from "@/lib/services"
 import { fetchContent } from "@/lib/site-data"
 
 export default async function PhotosPage() {
-  const { stylists, rows: slotRows } = await fetchContent(await requireAdminPage())
+  const { stylists, rows: slotRows, serviceText } = await fetchContent(await requireAdminPage())
   const rows = new Map(slotRows.map((row) => [row.key, row]))
   const stylistNames = new Map(stylists.map((stylist) => [stylist.id, stylist.name]))
   const services = new Map(
@@ -15,12 +15,14 @@ export default async function PhotosPage() {
   const toSpot = (slot: SlotDefinition): PhotoSpot => {
     const row = rows.get(slot.key)
     const service = services.get(slot.key)
+    const text = service && (serviceText[service.id] ?? { title: service.title, description: service.description })
     return {
       key: slot.key,
-      label: slot.label,
+      label: text?.title ?? slot.label,
       detail: service ? stylistNames.get(service.stylistId) ?? "Hidden: stylist deleted" : slot.detail,
       src: resolveSlot(slot, rows),
       imageId: row?.image?.id ?? null,
+      service: service && text && { id: service.id, ...text },
       canRestore: Boolean(row && slot.defaultSrc),
     }
   }

@@ -12,7 +12,7 @@ begin
   select string_agg(tablename, ', ') into existing
   from pg_tables
   where schemaname = 'public'
-    and tablename in ('admin_users', 'images', 'image_slots', 'stylists');
+    and tablename in ('admin_users', 'images', 'image_slots', 'service_details', 'stylists');
 
   if existing is not null then
     raise exception 'Setup stopped, nothing was changed. These tables already exist: %', existing;
@@ -88,13 +88,23 @@ create table public.image_slots (
 create index image_slots_image_id_idx on public.image_slots (image_id);
 create index image_slots_stylist_id_idx on public.image_slots (stylist_id);
 
+-- One row per service whose title or description the owner has changed. A service
+-- with no row still shows the text that ships with the site.
+create table public.service_details (
+  service_id text primary key check (char_length(service_id) <= 200),
+  title text not null check (char_length(btrim(title)) between 1 and 80),
+  description text not null default '' check (char_length(description) <= 500),
+  updated_at timestamptz not null default now()
+);
+
 alter table public.stylists enable row level security;
 alter table public.images enable row level security;
 alter table public.image_slots enable row level security;
+alter table public.service_details enable row level security;
 
-revoke all on public.stylists, public.images, public.image_slots from anon, authenticated;
-grant select on public.stylists, public.images, public.image_slots to anon, authenticated;
-grant insert, update, delete on public.stylists, public.images, public.image_slots to authenticated;
+revoke all on public.stylists, public.images, public.image_slots, public.service_details from anon, authenticated;
+grant select on public.stylists, public.images, public.image_slots, public.service_details to anon, authenticated;
+grant insert, update, delete on public.stylists, public.images, public.image_slots, public.service_details to authenticated;
 
 create policy "Anyone can view stylists" on public.stylists for select to anon, authenticated using (true);
 create policy "Admins can add stylists" on public.stylists for insert to authenticated with check ((select public.is_admin()));
@@ -110,6 +120,11 @@ create policy "Anyone can view image slots" on public.image_slots for select to 
 create policy "Admins can add image slots" on public.image_slots for insert to authenticated with check ((select public.is_admin()));
 create policy "Admins can edit image slots" on public.image_slots for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
 create policy "Admins can delete image slots" on public.image_slots for delete to authenticated using ((select public.is_admin()));
+
+create policy "Anyone can view service details" on public.service_details for select to anon, authenticated using (true);
+create policy "Admins can add service details" on public.service_details for insert to authenticated with check ((select public.is_admin()));
+create policy "Admins can edit service details" on public.service_details for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "Admins can delete service details" on public.service_details for delete to authenticated using ((select public.is_admin()));
 
 -- ---------------------------------------------------------------- Photo storage
 
