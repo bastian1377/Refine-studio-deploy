@@ -1,5 +1,7 @@
+import { z } from "zod"
+
 export type Service = {
-  /** Stable id. Uploaded photos are linked to it, so do not change it once the site is live. */
+  /** Stable id. Uploaded photos and edited text are linked to it, so do not change it once the site is live. */
   id: string
   title: string
   description: string
@@ -9,6 +11,17 @@ export type Service = {
   /** Photo in /public (or an external URL) used until the owner uploads one. */
   defaultImage: string | null
 }
+
+/** The parts of a service the owner can change in the dashboard. */
+export type ServiceText = Pick<Service, "title" | "description">
+
+export const serviceTextSchema = z.object({
+  title: z.string().trim().min(1, "Enter a title.").max(80, "Title can be at most 80 characters."),
+  description: z
+    .string()
+    .transform((value) => value.replace(/\r\n/g, "\n").trim()) // Forms send line breaks as two characters
+    .pipe(z.string().max(500, "Description can be at most 500 characters.")),
+})
 
 export type ServiceCategory = {
   id: string

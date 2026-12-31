@@ -4,8 +4,10 @@ import { randomUUID } from "node:crypto"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import type { SupabaseClient } from "@supabase/supabase-js"
+import type { ZodError } from "zod"
 import { getAdminSession } from "@/lib/admin-auth"
-import { fixedSlots, stylistSlotKey, type SlotSection } from "@/lib/image-slots"
+import { fixedSlots, serviceSlotKey, stylistSlotKey, type SlotSection } from "@/lib/image-slots"
+import { serviceCategories, serviceTextSchema } from "@/lib/services"
 import { sniffImage } from "@/lib/sniff-image"
 import { stylistSchema } from "@/lib/stylists"
 import { IMAGE_BUCKET, supabaseConfig } from "@/lib/supabase/config"
@@ -249,6 +251,55 @@ export async function restoreOriginalPhoto(slotKey: string): Promise<ActionResul
   })
 }
 
+// ---------------------------------------------------------------- Forms
+
+function invalidFields(error: ZodError): ActionResult {
+  const fieldErrors: Record<string, string> = {}
+  for (const issue of error.issues) fieldErrors[String(issue.path[0])] ??= issue.message
+  return { ok: false, error: "Check the highlighted fields.", fieldErrors }
+}
+
+/**
+ * Saves the optional photo of a form whose details are already saved. A failure is a warning,
+ * because reporting an error would invite saving (or adding a stylist) twice.
+ */
+async function saveFormPhoto(
+  supabase: SupabaseClient,
+  slotKey: string,
+  photo: FormDataEntryValue | null,
+): Promise<ActionResult> {
+  if (!(photo instanceof File) || photo.size === 0) return { ok: true }
+  try {
+    return { ok: true, warning: await uploadToSlot(supabase, await findSlot(supabase, slotKey), photo) }
+  } catch (error) {
+    console.error("Form photo failed", error)
+    const reason = error instanceof UserError ? ` ${error.message}` : ""
+    return { ok: true, warning: `The details were saved, but the photo was not.${reason} Edit it again to retry.` }
+  }
+}
+
+// ---------------------------------------------------------------- Services
+
+export async function saveService(formData: FormData): Promise<ActionResult> {
+  return asAdmin(async (supabase) => {
+    const id = String(formData.get("id") ?? "")
+    if (!serviceCategories.some((category) => category.services.some((service) => service.id === id))) {
+      throw new UserError("That service no longer exists. Refresh the page.")
+    }
+    const parsed = serviceTextSchema.safeParse({
+      title: String(formData.get("title") ?? ""),
+      description: String(formData.get("description") ?? ""),
+    })
+    if (!parsed.success) return invalidFields(parsed.error)
+
+    const { error } = await supabase
+      .from("service_details")
+      .upsert({ service_id: id, ...parsed.data, updated_at: new Date().toISOString() })
+    check(error)
+    return saveFormPhoto(supabase, serviceSlotKey(id), formData.get("photo"))
+  })
+}
+
 // ---------------------------------------------------------------- Stylists
 
 export async function saveStylist(formData: FormData): Promise<ActionResult> {
@@ -262,11 +313,7 @@ export async function saveStylist(formData: FormData): Promise<ActionResult> {
       booking_url: field("booking_url"),
       booking_platform: field("booking_platform"),
     })
-    if (!parsed.success) {
-      const fieldErrors: Record<string, string> = {}
-      for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message
-      return { ok: false, error: "Check the highlighted fields.", fieldErrors }
-    }
+    if (!parsed.success) return invalidFields(parsed.error)
 
     let id = field("id")
     if (id) {
@@ -294,16 +341,7 @@ export async function saveStylist(formData: FormData): Promise<ActionResult> {
       id = data!.id
     }
 
-    const photo = formData.get("photo")
-    if (!(photo instanceof File) || photo.size === 0) return
-    try {
-      return { ok: true, warning: await uploadToSlot(supabase, await findSlot(supabase, stylistSlotKey(id)), photo) }
-    } catch (error) {
-      // The details are saved, so reporting a failure would invite adding the stylist twice.
-      console.error("Stylist photo failed", error)
-      const reason = error instanceof UserError ? ` ${error.message}` : ""
-      return { ok: true, warning: `The details were saved, but the photo was not.${reason} Edit the stylist to try again.` }
-    }
+    return saveFormPhoto(supabase, stylistSlotKey(id), formData.get("photo"))
   })
 }
 

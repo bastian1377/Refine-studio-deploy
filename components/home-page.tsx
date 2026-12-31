@@ -32,12 +32,14 @@ export function HomePage({ content }: { content: SiteContent }) {
   // Define the number of services to show initially
   const initialServicesToShow = 3
 
-  // Only show services by stylists who still work here, under the name set in the dashboard
+  // Only show services by stylists who still work here, with the names and text set in the dashboard
   const stylistNames = new Map(content.stylists.map((stylist) => [stylist.id, stylist.name]))
   const categories = serviceCategories
     .map((category) => ({
       ...category,
-      services: category.services.filter((service) => stylistNames.has(service.stylistId)),
+      services: category.services
+        .filter((service) => stylistNames.has(service.stylistId))
+        .map((service) => ({ ...service, ...content.serviceText[service.id] })),
     }))
     .filter((category) => category.services.length > 0)
 
