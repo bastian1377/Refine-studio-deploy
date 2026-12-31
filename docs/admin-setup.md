@@ -29,7 +29,7 @@ Without them the public site shows its built-in content and `/admin` says it is 
 
 ## Good to know
 
-- Photo spots are listed in `lib/image-slots.ts`, and services in `lib/services.ts`. Uploaded photos and edited titles and descriptions are linked to a service by its `id`, so do not change an `id` once the site is live.
-- Service titles and descriptions are edited under Photos > Services. Prices and durations are still in `lib/services.ts`.
+- Photo spots are listed in `lib/image-slots.ts`, and services in `lib/services.ts`. Uploaded photos and edited details are linked to a service by its `id`, so do not change an `id` once the site is live.
+- Service titles, descriptions, prices and times are edited under Photos > Services. The list of services itself is in `lib/services.ts`.
 - Deleting a stylist hides the service cards that belong to them.
 - If the database is unavailable, the public site keeps serving its last good version.

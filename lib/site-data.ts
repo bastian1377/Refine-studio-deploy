@@ -26,8 +26,8 @@ export type SiteContent = {
   stylists: PublicStylist[]
   /** Photo for each service, by service id. */
   servicePhotos: Record<string, string | null>
-  /** Titles and descriptions the owner has changed, by service id. */
-  serviceText: Record<string, ServiceText>
+  /** Service details the owner has changed, by service id. */
+  serviceText: Record<string, Partial<ServiceText>>
 }
 
 export async function fetchContent(supabase: SupabaseClient) {
@@ -38,7 +38,7 @@ export async function fetchContent(supabase: SupabaseClient) {
       .order("sort_order")
       .order("created_at"),
     supabase.from("image_slots").select("key, section, position, image:images(id, storage_path)"),
-    supabase.from("service_details").select("service_id, title, description"),
+    supabase.from("service_details").select("service_id, title, description, price, duration"),
   ])
   if (stylists.error) throw new Error(`Could not load stylists: ${stylists.error.message}`)
   if (slots.error) throw new Error(`Could not load photos: ${slots.error.message}`)
@@ -54,8 +54,11 @@ export async function fetchContent(supabase: SupabaseClient) {
       image: image && { id: image.id, url: bucket.getPublicUrl(image.storage_path).data.publicUrl },
     }
   })
-  const serviceText: Record<string, ServiceText> = Object.fromEntries(
-    details.data.map(({ service_id, title, description }) => [service_id, { title, description }]),
+  const serviceText: Record<string, Partial<ServiceText>> = Object.fromEntries(
+    details.data.map(({ service_id, ...text }) => [
+      service_id,
+      Object.fromEntries(Object.entries(text).filter(([, value]) => value !== null)),
+    ]),
   )
   return { stylists: stylists.data as Stylist[], rows, serviceText }
 }
@@ -63,7 +66,7 @@ export async function fetchContent(supabase: SupabaseClient) {
 function buildSiteContent(
   stylists: Stylist[],
   slotRows: SlotRow[],
-  serviceText: Record<string, ServiceText>,
+  serviceText: Record<string, Partial<ServiceText>>,
 ): SiteContent {
   const rows = new Map(slotRows.map((row) => [row.key, row]))
   const photos = new Map(fixedSlots.map((slot) => [slot.key, resolveSlot(slot, rows)]))
