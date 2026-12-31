@@ -21,8 +21,10 @@ import { ServiceCard } from "@/components/service-card"
 import { TestimonialCard } from "@/components/testimonial-card"
 import { GallerySection } from "@/components/gallery-section"
 import { BookingSection } from "@/components/booking-section"
+import { LocationSection } from "@/components/location-section"
 import { SitePhoto } from "@/components/site-photo"
 import { BookingProvider } from "@/contexts/booking-context"
+import { SHOP_ADDRESS } from "@/lib/location"
 import { serviceCategories } from "@/lib/services"
 import type { SiteContent } from "@/lib/site-data"
 
@@ -84,6 +86,9 @@ export function HomePage({ content }: { content: SiteContent }) {
               </Link>
               <Link href="#testimonials" className="text-sm font-medium hover:text-primary">
                 Testimonials
+              </Link>
+              <Link href="#location" className="text-sm font-medium hover:text-primary">
+                Location
               </Link>
               <Link href="#contact" className="text-sm font-medium hover:text-primary">
                 Contact
@@ -157,7 +162,9 @@ export function HomePage({ content }: { content: SiteContent }) {
                     </div>
                     <div className="flex items-center gap-2">
                       <MapPin className="h-5 w-5 text-primary" />
-                      <span>412 W 10th St, Odessa, TX 79761</span>
+                      <Link href="#location" className="underline underline-offset-4 hover:text-primary">
+                        {SHOP_ADDRESS}
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -309,6 +316,9 @@ export function HomePage({ content }: { content: SiteContent }) {
             </div>
           </section>
 
+          {/* Location Section */}
+          <LocationSection />
+
           {/* Contact Section */}
           <section id="contact" className="py-12 md:py-24">
             <div className="container px-4 md:px-6">
@@ -325,7 +335,7 @@ export function HomePage({ content }: { content: SiteContent }) {
                     <MapPin className="h-6 w-6 text-primary mt-1" />
                     <div>
                       <h3 className="font-medium text-lg">Address</h3>
-                      <p className="text-muted-foreground">412 W 10th St, odessa, tx 79761</p>
+                      <p className="text-muted-foreground">{SHOP_ADDRESS}</p>
                     </div>
                   </div>
 
@@ -438,6 +448,9 @@ export function HomePage({ content }: { content: SiteContent }) {
               </p>
             </div>
             <nav className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+              <Link href="#location" className="text-sm text-muted-foreground hover:underline underline-offset-4">
+                Directions
+              </Link>
               <Link href="#" className="text-sm text-muted-foreground hover:underline underline-offset-4">
                 Privacy Policy
               </Link>
