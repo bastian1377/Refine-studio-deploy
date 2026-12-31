@@ -15,14 +15,20 @@ export default async function PhotosPage() {
   const toSpot = (slot: SlotDefinition): PhotoSpot => {
     const row = rows.get(slot.key)
     const service = services.get(slot.key)
-    const text = service && (serviceText[service.id] ?? { title: service.title, description: service.description })
+    const text = service && { ...service, ...serviceText[service.id] }
     return {
       key: slot.key,
       label: text?.title ?? slot.label,
       detail: service ? stylistNames.get(service.stylistId) ?? "Hidden: stylist deleted" : slot.detail,
       src: resolveSlot(slot, rows),
       imageId: row?.image?.id ?? null,
-      service: service && text && { id: service.id, ...text },
+      service: text && {
+        id: text.id,
+        title: text.title,
+        description: text.description,
+        price: text.price,
+        duration: text.duration,
+      },
       canRestore: Boolean(row && slot.defaultSrc),
     }
   }

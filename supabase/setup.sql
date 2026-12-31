@@ -88,12 +88,14 @@ create table public.image_slots (
 create index image_slots_image_id_idx on public.image_slots (image_id);
 create index image_slots_stylist_id_idx on public.image_slots (stylist_id);
 
--- One row per service whose title or description the owner has changed. A service
--- with no row still shows the text that ships with the site.
+-- One row per service the owner has edited. A service with no row, or a null price or
+-- duration, still shows what ships with the site. A blank price or duration is hidden.
 create table public.service_details (
   service_id text primary key check (char_length(service_id) <= 200),
   title text not null check (char_length(btrim(title)) between 1 and 80),
   description text not null default '' check (char_length(description) <= 500),
+  price text check (char_length(price) <= 40),
+  duration text check (char_length(duration) <= 40),
   updated_at timestamptz not null default now()
 );
 

@@ -289,6 +289,8 @@ export async function saveService(formData: FormData): Promise<ActionResult> {
     const parsed = serviceTextSchema.safeParse({
       title: String(formData.get("title") ?? ""),
       description: String(formData.get("description") ?? ""),
+      price: String(formData.get("price") ?? ""),
+      duration: String(formData.get("duration") ?? ""),
     })
     if (!parsed.success) return invalidFields(parsed.error)
 
