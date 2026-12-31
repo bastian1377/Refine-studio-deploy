@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react"
 import Image from "next/image"
-import { ImageOff, Images, Loader2, Plus, RotateCcw, Trash2, Upload } from "lucide-react"
+import { ImageOff, Images, Loader2, Pencil, Plus, RotateCcw, Trash2, Upload } from "lucide-react"
 import {
   assignExistingPhoto,
   deletePhoto,
@@ -10,6 +10,7 @@ import {
   uploadPhoto,
 } from "@/app/admin/actions"
 import { ConfirmDelete } from "@/components/admin/confirm-delete"
+import { ServiceForm, type EditableService } from "@/components/admin/service-form"
 import { PhotoError, useAdminAction } from "@/components/admin/use-admin-action"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -24,6 +25,8 @@ export type PhotoSpot = {
   src: string | null
   imageId: string | null
   canRestore: boolean
+  /** Set on service photos, whose title and description can be edited too. */
+  service?: EditableService
 }
 
 export type PhotoGroup = {
@@ -87,6 +90,7 @@ function SpotCard({ spot, uploaded }: { spot: PhotoSpot; uploaded: UploadedImage
   const { pending, run } = useAdminAction()
   const [confirming, setConfirming] = useState(false)
   const [choosing, setChoosing] = useState(false)
+  const [editing, setEditing] = useState(false)
   const choices = uploaded.filter((image) => image.id !== spot.imageId)
 
   return (
@@ -104,9 +108,24 @@ function SpotCard({ spot, uploaded }: { spot: PhotoSpot; uploaded: UploadedImage
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex-1">
-          <h3 className="font-medium leading-snug">{spot.label}</h3>
+          <h3 className="break-words font-medium leading-snug">{spot.label}</h3>
           {spot.detail && <p className="mt-0.5 text-sm text-muted-foreground">{spot.detail}</p>}
+          {spot.service?.description && (
+            <p className="mt-2 line-clamp-3 whitespace-pre-line break-words text-sm">{spot.service.description}</p>
+          )}
         </div>
+        {spot.service && (
+          <Button
+            type="button"
+            variant="outline"
+            aria-label={`Edit title and description for ${spot.label}`}
+            disabled={pending}
+            onClick={() => setEditing(true)}
+          >
+            <Pencil />
+            Edit title and description
+          </Button>
+        )}
         <div className="flex gap-2">
           <FileButton
             label={spot.src ? "Replace" : "Upload"}
@@ -147,6 +166,13 @@ function SpotCard({ spot, uploaded }: { spot: PhotoSpot; uploaded: UploadedImage
         </div>
       </div>
 
+      {spot.service && (
+        <Dialog open={editing} onOpenChange={setEditing}>
+          <DialogContent className="max-h-[90vh] overflow-y-auto">
+            <ServiceForm service={spot.service} stylist={spot.detail} src={spot.src} onDone={() => setEditing(false)} />
+          </DialogContent>
+        </Dialog>
+      )}
       <ConfirmDelete
         open={confirming}
         onOpenChange={setConfirming}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { ExternalLink, Loader2, Pencil, Plus, Trash2, User } from "lucide-react"
 import { deleteStylist, saveStylist } from "@/app/admin/actions"
 import { ConfirmDelete } from "@/components/admin/confirm-delete"
+import { Field, FieldError } from "@/components/admin/form-field"
 import { PhotoError, useAdminAction } from "@/components/admin/use-admin-action"
 import { SitePhoto } from "@/components/site-photo"
 import { Button } from "@/components/ui/button"
@@ -246,37 +247,4 @@ function StylistForm({ stylist, onDone }: { stylist: StylistRow | null; onDone: 
       </DialogFooter>
     </form>
   )
-}
-
-function Field({
-  name,
-  label,
-  optional,
-  error,
-  children,
-}: {
-  name: string
-  label: string
-  optional?: boolean
-  error?: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={name}>
-        {label}
-        {optional && <span className="font-normal text-muted-foreground"> (optional)</span>}
-      </Label>
-      {children}
-      <FieldError name={name} message={error} />
-    </div>
-  )
-}
-
-function FieldError({ name, message }: { name: string; message?: string }) {
-  return message ? (
-    <p id={`${name}-error`} role="alert" className="text-sm text-destructive">
-      {message}
-    </p>
-  ) : null
 }
