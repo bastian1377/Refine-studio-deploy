@@ -12,7 +12,7 @@ import {
   stylistSlot,
   type SlotRow,
 } from "@/lib/image-slots"
-import { serviceCategories } from "@/lib/services"
+import { serviceCategories, type ServiceText } from "@/lib/services"
 import { defaultStylists, type Stylist } from "@/lib/stylists"
 import { IMAGE_BUCKET, supabaseConfig } from "@/lib/supabase/config"
 
@@ -26,19 +26,23 @@ export type SiteContent = {
   stylists: PublicStylist[]
   /** Photo for each service, by service id. */
   servicePhotos: Record<string, string | null>
+  /** Titles and descriptions the owner has changed, by service id. */
+  serviceText: Record<string, ServiceText>
 }
 
 export async function fetchContent(supabase: SupabaseClient) {
-  const [stylists, slots] = await Promise.all([
+  const [stylists, slots, details] = await Promise.all([
     supabase
       .from("stylists")
       .select("id, name, role, bio, phone, booking_url, booking_platform")
       .order("sort_order")
       .order("created_at"),
     supabase.from("image_slots").select("key, section, position, image:images(id, storage_path)"),
+    supabase.from("service_details").select("service_id, title, description"),
   ])
   if (stylists.error) throw new Error(`Could not load stylists: ${stylists.error.message}`)
   if (slots.error) throw new Error(`Could not load photos: ${slots.error.message}`)
+  if (details.error) throw new Error(`Could not load service details: ${details.error.message}`)
 
   const bucket = supabase.storage.from(IMAGE_BUCKET)
   const rows = slots.data.map((row): SlotRow => {
@@ -50,10 +54,17 @@ export async function fetchContent(supabase: SupabaseClient) {
       image: image && { id: image.id, url: bucket.getPublicUrl(image.storage_path).data.publicUrl },
     }
   })
-  return { stylists: stylists.data as Stylist[], rows }
+  const serviceText: Record<string, ServiceText> = Object.fromEntries(
+    details.data.map(({ service_id, title, description }) => [service_id, { title, description }]),
+  )
+  return { stylists: stylists.data as Stylist[], rows, serviceText }
 }
 
-function buildSiteContent(stylists: Stylist[], slotRows: SlotRow[]): SiteContent {
+function buildSiteContent(
+  stylists: Stylist[],
+  slotRows: SlotRow[],
+  serviceText: Record<string, ServiceText>,
+): SiteContent {
   const rows = new Map(slotRows.map((row) => [row.key, row]))
   const photos = new Map(fixedSlots.map((slot) => [slot.key, resolveSlot(slot, rows)]))
 
@@ -74,11 +85,12 @@ function buildSiteContent(stylists: Stylist[], slotRows: SlotRow[]): SiteContent
         category.services.map((service) => [service.id, photos.get(serviceSlotKey(service.id)) ?? null]),
       ),
     ),
+    serviceText,
   }
 }
 
 export async function getSiteContent(): Promise<SiteContent> {
-  if (!supabaseConfig) return buildSiteContent(defaultStylists, [])
+  if (!supabaseConfig) return buildSiteContent(defaultStylists, [], {})
 
   const supabase = createClient(supabaseConfig.url, supabaseConfig.anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -88,13 +100,13 @@ export async function getSiteContent(): Promise<SiteContent> {
   })
 
   try {
-    const { stylists, rows } = await fetchContent(supabase)
-    return buildSiteContent(stylists, rows)
+    const { stylists, rows, serviceText } = await fetchContent(supabase)
+    return buildSiteContent(stylists, rows, serviceText)
   } catch (error) {
     // While building, fall back to the built-in content so a paused database cannot block a deploy.
     // On the live site, fail instead: Next.js then keeps serving the last good version of the page.
     if (process.env.NEXT_PHASE !== "phase-production-build") throw error
     console.error("Using built-in content because the database could not be read.", error)
-    return buildSiteContent(defaultStylists, [])
+    return buildSiteContent(defaultStylists, [], {})
   }
 }

@@ -47,8 +47,8 @@ export function ServiceCard({ title, description, price, duration, imageSrc, sty
       </div>
       <CardContent className="p-6">
         <div className="space-y-2">
-          <h3 className="font-bold text-xl">{title}</h3>
-          <p className="text-muted-foreground">{description}</p>
+          <h3 className="font-bold text-xl break-words">{title}</h3>
+          {description && <p className="whitespace-pre-line break-words text-muted-foreground">{description}</p>}
 
           {/* Display stylist if provided */}
           {stylist && (
